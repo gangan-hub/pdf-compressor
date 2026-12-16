@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<meta name="description" content="完全离线、本地处理的 PDF 压缩工具，文件不上传。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>PDF 压缩工坊 · 离线本地处理</title>
+<style>
+  :root {
+    --bg: #f5f7fb; --card: #fff; --text: #16203a; --muted: #6b7280;
+    --primary: #4f46e5; --primary-dark: #4338ca; --primary-soft: #eef2ff;
+    --border: #e3e8f0; --success: #059669; --danger: #dc2626;
+    --shadow: 0 6px 24px rgba(24, 39, 75, .07);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 28px 18px 60px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .logo {
+    width: 44px; height: 44px; border-radius: 13px; flex: none;
+    background: linear-gradient(135deg, #6366f1, #4338ca);
+    display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 20px;
+    box-shadow: 0 6px 16px rgba(79,70,229,.28);
+  }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -.3px; }
+  .sub { color: var(--muted); font-size: 13px; margin: 2px 0 0; }
+  .badge {
+    margin-left: auto; flex: none; font-size: 12px; font-weight: 600;
+    color: var(--success); background: #ecfdf5; border: 1px solid #d1fae5;
+    padding: 5px 10px; border-radius: 999px;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; box-shadow: var(--shadow); padding: 20px; margin-top: 18px;
+  }
+  .card h2 { font-size: 14px; margin: 0 0 12px; color: var(--muted); font-weight: 600; letter-spacing: .3px; }
+  .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .preset {
+    border: 1.5px solid var(--border); border-radius: 12px; background: #fff;
+    padding: 13px 10px; cursor: pointer; text-align: center; transition: .16s;
+    color: var(--text); font-family: inherit;
+  }
+  .preset:hover { border-color: #a5b4fc; }
+  .preset.active { border-color: var(--primary); background: var(--primary-soft); box-shadow: inset 0 0 0 1px var(--primary); }
+  .preset b { display: block; font-size: 14px; margin-bottom: 3px; }
+  .preset span { font-size: 11px; color: var(--muted); }
+  .drop {
+    border: 2px dashed #c7d2fe; border-radius: 14px; background: #fafbff;
+    padding: 30px 16px; text-align: center; cursor: pointer; transition: .16s;
+  }
+  .drop:hover, .drop.over { border-color: var(--primary); background: var(--primary-soft); }
+  .drop-icon { font-size: 30px; line-height: 1; margin-bottom: 8px; }
+  .drop b { display: block; font-size: 15px; }
+  .drop small { color: var(--muted); font-size: 12px; }
+  input[type=file] { display: none; }
+  .toolbar { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  .btn {
+    border: 0; border-radius: 10px; padding: 9px 16px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: .16s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-ghost { background: #f1f5f9; color: var(--text); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .spacer { flex: 1; }
+  .empty { text-align: center; color: var(--muted); padding: 26px 10px; font-size: 13px; }
+  .item { border: 1px solid var(--border); border-radius: 12px; padding: 13px 14px; margin-top: 10px; }
+  .item-top { display: flex; align-items: center; gap: 10px; }
+  .file-icon { font-size: 20px; flex: none; }
+  .fname { font-weight: 600; font-size: 13px; word-break: break-all; flex: 1; min-width: 0; }
+  .status { font-size: 12px; flex: none; font-weight: 600; }
+  .status.done { color: var(--success); }
+  .status.error { color: var(--danger); }
+  .status.busy { color: var(--primary); }
+  .sizes { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; font-size: 13px; flex-wrap: wrap; }
+  .sizes .old { color: var(--muted); text-decoration: line-through; }
+  .sizes .new { font-weight: 700; }
+  .sizes .ratio { color: var(--success); font-weight: 700; font-size: 12px; }
+  .sizes .detail { color: var(--muted); font-size: 11px; }
+  .bar { height: 5px; background: #eef2f7; border-radius: 99px; margin-top: 10px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #818cf8, #4f46e5); border-radius: 99px; transition: width .2s; }
+  .err { color: var(--danger); font-size: 12px; margin-top: 8px; word-break: break-all; }
+  .item .btn { margin-top: 10px; padding: 6px 12px; font-size: 12px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 22px; line-height: 1.8; }
+  @media (max-width: 560px) {
+    .wrap { padding: 18px 12px 40px; }
+    .card { padding: 15px; }
+    .presets { gap: 6px; }
+    .preset { padding: 10px 4px; }
+    .badge { display: none; }
+    h1 { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">PDF</div>
+    <div>
+      <h1>PDF 压缩工坊</h1>
+      <p class="sub">本地离线处理 · 文件不会上传到任何服务器</p>
+    </div>
+    <span class="badge" id="offlineBadge">● 离线可用</span>
+  </header>
+
+  <div class="card">
+    <h2>压缩强度</h2>
+    <div class="presets" id="presets">
+      <button class="preset" data-preset="light"><b>保持清晰</b><span>轻微压缩 · 画质优先</span></button>
+      <button class="preset active" data-preset="balanced"><b>智能均衡</b><span>推荐 · 体积画质兼顾</span></button>
+      <button class="preset" data-preset="strong"><b>极限压缩</b><span>体积优先 · 适合扫描件</span></button>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--muted);cursor:pointer">
+      <input type="checkbox" id="deepOpt" style="width:15px;height:15px;accent-color:var(--primary)">
+      深度优化（把页面渲染成图片，体积更小但文字不可选中；仅当确实变小时采用）
+    </label>
+  </div>
+
+  <div class="card">
+    <div class="drop" id="drop">
+      <div class="drop-icon">📂</div>
+      <b>拖拽 PDF 到这里，或点击选择文件</b>
+      <small>支持一次选择多个文件 · 全程在本地浏览器内完成</small>
+    </div>
+    <input type="file" id="fileInput" accept="application/pdf,.pdf" multiple>
+    <div class="toolbar">
+      <button class="btn btn-ghost" id="clearBtn" disabled>清空列表</button>
+      <button class="btn btn-ghost" id="addBtn">继续添加</button>
+      <div class="spacer"></div>
+      <button class="btn btn-primary" id="downloadAllBtn" disabled>下载全部</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>处理队列 <span id="count" style="color:var(--muted);font-weight:400"></span></h2>
+    <div id="queue"><div class="empty">还没有文件，先添加几个 PDF 试试</div></div>
+  </div>
+
+  <footer>
+    完全离线运行，可安装到桌面或手机主屏 · 支持带文字层的 PDF（压缩后仍可选中/搜索）<br>
+    已加密的 PDF 需要先解密再处理
+  </footer>
+</div>
+
+<script src="vendor/capacitor.js"></script>
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="src/compressor.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

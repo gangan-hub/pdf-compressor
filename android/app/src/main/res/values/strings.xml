@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">PDF压缩工坊</string>
+    <string name="title_activity_main">PDF压缩工坊</string>
+    <string name="package_name">com.workbuddy.pdfcompressor</string>
+    <string name="custom_url_scheme">com.workbuddy.pdfcompressor</string>
+</resources>

@@ -1,0 +1,15 @@
+{
+  "name": "PDF 压缩工坊",
+  "short_name": "PDF压缩",
+  "description": "完全离线的本地 PDF 压缩工具，文件不上传",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f7fb",
+  "theme_color": "#4f46e5",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

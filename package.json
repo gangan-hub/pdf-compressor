@@ -1,0 +1,76 @@
+{
+  "name": "pdf-compress-offline",
+  "version": "1.0.0",
+  "description": "完全离线、本地处理的 PDF 压缩工具（网页 PWA / Windows 桌面 / 安卓三端）",
+  "main": "electron/main.js",
+  "private": true,
+  "scripts": {
+    "build:web": "node tools/build-web.js",
+    "serve": "node tools/serve.js",
+    "test:core": "node tools/test-compress.js",
+    "test:ui": "node tools/test-ui.js",
+    "test:all": "node tools/test-compress.js && node tools/test-ui.js",
+    "desktop": "npm run build:web && electron .",
+    "dist:win": "npm run build:web && electron-builder --win --x64",
+    "android:add": "npm run build:web && cap add android",
+    "android:sync": "npm run build:web && cap sync android"
+  },
+  "build": {
+    "appId": "com.workbuddy.pdfcompressor",
+    "productName": "PDF压缩工坊",
+    "files": [
+      "dist/**/*",
+      "electron/**/*"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ]
+    }
+  },
+  "dependencies": {
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/share": "^8.0.3",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^3.11.174"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/cli": "^8.7.1",
+    "@capacitor/core": "^8.7.1",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "jpeg-js": "^0.4.4",
+    "playwright-core": "^1.49.1"
+  },
+  "license": "MIT"
+}

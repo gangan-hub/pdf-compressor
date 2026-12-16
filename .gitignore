@@ -1,0 +1,24 @@
+# 依赖与构建产物
+node_modules/
+dist/
+release/
+android/.gradle/
+android/build/
+android/app/build/
+android/.idea/
+android/local.properties
+*.apk
+*.aab
+
+# 本地测试生成物
+tools/*.pdf
+tools/electron.zip
+tools/ui-output.pdf
+tools/ui-screenshot.png
+*.log
+
+# 编辑器/系统
+.vscode/
+.idea/
+.DS_Store
+*.swp
