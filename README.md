@@ -100,8 +100,21 @@ manifest.webmanifest    PWA 配置
 sw.js                   离线缓存
 electron/main.js        Windows 桌面壳
 capacitor.config.json   安卓壳配置
+release/*.exe           Windows 安装包与便携版（Git LFS 管理，v2 引擎）
 tools/                  构建脚本与端到端测试
 ```
+
+## 下载 Windows exe（Git LFS）
+
+`release/` 下两个 exe 超过 GitHub 100MB 单文件限制，用 **Git LFS** 存储。仓库里只有小指针文件，直接网页下载会得到一个 134 字节的文本。正确获取方式：
+
+```bash
+git lfs install
+git clone https://github.com/gangan-hub/pdf-compressor.git
+cd pdf-compressor          # clone 时 LFS 会自动拉取真实 exe（约 235MB）
+```
+
+若 clone 后 exe 仍是 134 字节指针，手动补拉：`git lfs pull`。这两个 exe 已内置 v2 引擎（支持 JPEG / FlateDecode / 页面渲染兜底），双击即用。
 
 ## 已知限制
 
